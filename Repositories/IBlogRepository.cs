@@ -8,8 +8,7 @@ namespace BloggingPlatformApi.Repositories
     Task<List<Blog>> SelectAll();
     Task Creat(Blog blog);
     Task Delete(int id);
-
-    Task Save();
-
+    Task Save(List<Blog> blog);
+    Task Update(int id, Blog blog);
   }
 }

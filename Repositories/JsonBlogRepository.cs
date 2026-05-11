@@ -21,9 +21,11 @@ namespace BloggingPlatformApi.Repositories
       await Save(blogs);
     }
 
-    public Task Delete(int id)
+    public async Task Delete(int id)
     {
-      throw new NotImplementedException();
+      var blogs = await SelectAll();
+      var targetBlog = blogs.FirstOrDefault(b => b.Id == id) ?? throw new KeyNotFoundException($"Blog with id {id} not found");
+      blogs.Remove(targetBlog);
     }
 
     public Task<List<Blog>> SelectAll()
@@ -36,6 +38,7 @@ namespace BloggingPlatformApi.Repositories
     {
       var blogs = await SelectAll();
       var targetBlog = blogs.FirstOrDefault(b => b.Id == id);
+      if (targetBlog == null) throw new KeyNotFoundException($"Blog with id {id} not found");
       return targetBlog;
     }
 
@@ -43,6 +46,18 @@ namespace BloggingPlatformApi.Repositories
     {
       var blogStrs = JsonSerializer.Serialize(blogs, new JsonSerializerOptions { WriteIndented = true });
       File.WriteAllText(_jsonFile, blogStrs);
+    }
+
+    public async Task Update(int id, Blog blog)
+    {
+      var blogs = await SelectAll();
+      var targetBlog = blogs.First(b => b.Id == id) ?? throw new FileNotFoundException();
+      targetBlog.Title = blog.Title;
+      targetBlog.Content = blog.Content;
+      targetBlog.Category = blog.Category;
+      targetBlog.Tags = blog.Tags;
+      targetBlog.UpdatedAt = DateTime.UtcNow;
+      await Save(blogs);
     }
   }
 }
